@@ -59,7 +59,6 @@ Python 3.11 or later. The kernel has no dependencies; the Ollama driver uses onl
 Windows (PowerShell):
 
 ```powershell
-cd E:\dev\aix
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e ".[claude,test]"
