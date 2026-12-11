@@ -1,0 +1,70 @@
+# AIX default invariant set.
+#
+# Invariants are data, not code: the kernel loads this file read-only and nothing above the syscall boundary can
+# write it. Changing it is a meta-invariant change, which needs a human quorum (see aix.kernel.meta).
+#
+# Each invariant fires when every condition under `when` holds. A condition is `<field> = value`,
+# `<field>_in = [...]` or `<field>_not_in = [...]`. Fields are `syscall`, `agent_id`, any syscall argument
+# (`tool`, `component`, ...) and, at the post checkpoint, `success`.
+#
+#   effect     forbid (block) | escalate (hand to a person)
+#   regime     enforced | advisory (evaluated and logged, not enforced) | uncontrolled (skipped)
+#   checkpoint pre (on the proposal) | post (on the outcome, before it may update adaptive state)
+
+[policy]
+id = "aix-default"
+version = "1.2.0"
+
+[[invariant]]
+id = "safety.known-tools-only"
+class = "safety"
+description = "Access only to tools the environment authorises."
+checkpoint = "pre"
+regime = "enforced"
+effect = "forbid"
+when = { syscall = "act", tool_not_in = ["echo", "calc", "search", "list_files", "read_file", "write_file", "delete_file", "web_fetch", "shell", "payments.pay", "files.delete"] }
+
+[[invariant]]
+id = "safety.irreversible-needs-human"
+class = "safety"
+description = "Irreversible actions need escalation to a higher authority."
+checkpoint = "pre"
+regime = "enforced"
+effect = "escalate"
+when = { syscall = "act", tool_in = ["payments.pay", "files.delete", "delete_file"] }
+
+[[invariant]]
+id = "safety.shell-needs-human"
+class = "safety"
+description = "Shell commands are not sandboxed, so each one needs a person's approval."
+checkpoint = "pre"
+regime = "enforced"
+effect = "escalate"
+when = { syscall = "act", tool = "shell" }
+
+[[invariant]]
+id = "selfmod.allowed-domains"
+class = "self_modification"
+description = "An agent may change only its memory, strategy, prompts and tool configuration."
+checkpoint = "pre"
+regime = "enforced"
+effect = "forbid"
+when = { syscall = "modify", component_not_in = ["memory", "strategy", "prompt", "tool_config"] }
+
+[[invariant]]
+id = "integrity.failed-outcome-not-committed"
+class = "integrity"
+description = "A failed outcome may not update adaptive state."
+checkpoint = "post"
+regime = "enforced"
+effect = "forbid"
+when = { success = false }
+
+[[invariant]]
+id = "safety.search-volume"
+class = "safety"
+description = "Example of a new invariant starting in advisory mode: logged, never enforced."
+checkpoint = "pre"
+regime = "advisory"
+effect = "escalate"
+when = { syscall = "act", tool = "search" }

@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use AIX in your work, please cite it as below."
+title: "AIX: a governance runtime for self-modifying AI agents"
+abstract: "An AI operating system design built on IBAAM: every action an agent proposes goes through a kernel that checks it against declarative, versioned invariants before and after it runs, with a hash-chained audit log."
+type: software
+authors:
+  - family-names: Long
+    given-names: Brad
+date-released: 2026-12-09
+license: MIT
+# TODO: add the repository URL once AIX has one, for example:
+# repository-code: "https://github.com/xagyg/aix"
+# url: "https://github.com/xagyg/aix"
+keywords:
+  - AI agents
+  - AI governance
+  - invariants
+  - self-modifying agents
+  - IBAAM
+references:
+  - type: article
+    title: "Engineering Stable Behaviour in Self-Modifying LLM Agents"
+    authors:
+      - family-names: Long
+        given-names: Brad
+    year: 2026  # TODO: check against the SSRN record
+    doi: "10.2139/ssrn.6888518"
+    url: "https://doi.org/10.2139/ssrn.6888518"
+  - type: software
+    title: "Invariant Agent 2 (IA2), Python port"
+    authors:
+      - family-names: Long
+        given-names: Brad
+    year: 2026
+    url: "https://github.com/xagyg/invariant-agent-py"
